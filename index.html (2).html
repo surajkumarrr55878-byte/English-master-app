@@ -1,0 +1,766 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Master - Practice App</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fb;color:#202b43;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#172c67,#4265bc);color:white;text-align:center;padding:25px 12px}
+header h1{margin:0}
+.container{max-width:950px;margin:auto;padding:15px}
+.card{background:white;padding:18px;border-radius:14px;margin:15px 0;box-shadow:0 3px 14px #0000000c}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+button,select,textarea,input{padding:12px;border-radius:8px;font-size:15px}
+button{border:0;background:#3154a4;color:white;cursor:pointer}
+button:disabled{opacity:.5}
+select,input,textarea{border:1px solid #ccd4e3;width:100%;background:white;color:#202b43}
+textarea{min-height:100px;resize:vertical}
+.active{background:#14265e}
+.item{padding:14px 0;border-bottom:1px solid #eee}
+.hindi{color:#66748c;margin:6px 0}
+.small{color:#78839a;font-size:13px}
+.tag{background:#eaf0ff;color:#3154a4;padding:5px 9px;border-radius:20px;font-size:12px}
+.option{display:block;width:100%;text-align:left;margin:8px 0;background:#edf1fa;color:#202b43}
+.good{background:#d2f3dc;padding:12px;border-radius:8px}
+.bad{background:#ffe0e0;padding:12px;border-radius:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row button{flex:1}
+.progress{height:9px;background:#e5e9f1;border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:#19a36c}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{text-align:center;background:#edf2ff;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:23px;color:#3154a4}
+footer{text-align:center;padding:25px;color:#778198}
+[hidden]{display:none!important}
+@media(max-width:500px){.container{padding:9px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>📘 ENGLISH MASTER</h1>
+<p>Learn • Practice • Speak • Improve</p>
+<span class="tag">200 Days English Challenge</span>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Welcome, Student! 👋</h2>
+<p>Learn English every day and become confident.</p>
+<div class="stats">
+<div class="stat"><strong id="completed">0</strong>Days Completed</div>
+<div class="stat"><strong id="points">0</strong>Total Points</div>
+<div class="stat"><strong>200</strong>Total Days</div>
+</div>
+<p id="percent">0% Completed</p>
+<div class="progress"><div id="bar" style="width:0%"></div></div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="openTab('vocab',this)">📚 Vocabulary</button>
+<button onclick="openTab('make',this)">✍️ Make Sentences</button>
+<button onclick="openTab('sentences',this)">💬 Sentences</button>
+<button onclick="openTab('quiz',this)">🧠 Quiz</button>
+</div>
+
+<!-- VOCABULARY SECTION -->
+<section id="vocab" class="card">
+<h2>📚 Vocabulary Practice</h2>
+<p>Choose your learning day and practise new words.</p>
+
+<label>Select Day</label>
+<select id="vocabDay" onchange="loadVocabulary()"></select>
+
+<h3 id="vocabTitle">Day 1 Vocabulary</h3>
+<p class="small">20 words with Hindi meanings and examples.</p>
+
+<div id="wordList"></div>
+
+<div class="card">
+<h3>🎯 Vocabulary Test</h3>
+<p id="wordQuestion"></p>
+<div id="wordOptions"></div>
+<p id="wordFeedback"></p>
+<button onclick="nextWordQuestion()">Next Question →</button>
+</div>
+</section>
+
+<!-- MAKE SENTENCES SECTION -->
+<section id="make" class="card" hidden>
+<h2>✍️ Make Your Own Sentences</h2>
+<p>Learn to make English sentences independently.</p>
+
+<label>Select Practice Day</label>
+<select id="makeDay" onchange="loadSentencePractice()"></select>
+
+<h3 id="makeTitle">Day 1 Sentence Practice</h3>
+
+<div class="card">
+<span class="tag">Today's Word</span>
+<h2 id="targetWord">Improve</h2>
+<p id="targetHindi" class="hindi">सुधारना</p>
+<p><b>Your task:</b> Use this word and make your own English sentence.</p>
+</div>
+
+<label for="studentSentence">Write your sentence here:</label>
+<textarea id="studentSentence" placeholder="Example: I want to improve my English."></textarea>
+
+<div class="row" style="margin-top:10px">
+<button onclick="checkSentence()">Check My Sentence</button>
+<button onclick="speakMySentence()">🔊 Listen</button>
+</div>
+
+<div id="sentenceFeedback" style="margin-top:12px"></div>
+
+<div class="card">
+<h3>💡 Sample Sentence</h3>
+<button onclick="showSample()">Show Example</button>
+<div id="sampleArea" hidden>
+<h3 id="sampleEnglish"></h3>
+<p id="sampleHindi" class="hindi"></p>
+<button onclick="speakSample()">🔊 Listen to Example</button>
+</div>
+</div>
+
+<div class="card">
+<h3>🎤 Speaking Practice</h3>
+<p>Speak your own sentence and practise pronunciation.</p>
+<button onclick="startListening()">🎙️ Start Voice Input</button>
+<p id="voiceResult" class="small"></p>
+</div>
+
+<div class="row">
+<button onclick="previousPrompt()">← Previous Word</button>
+<button onclick="nextPrompt()">Next Word →</button>
+</div>
+<p id="promptProgress" class="small"></p>
+</section>
+
+<!-- SENTENCES SECTION -->
+<section id="sentences" class="card" hidden>
+<h2>💬 Daily English Sentences</h2>
+<label>Select Day</label>
+<select id="sentenceDay" onchange="loadSentences()"></select>
+<h3 id="sentenceTitle">Day 1 Sentences</h3>
+<p class="small">Listen to a sentence, repeat it aloud, and check whether the words you said match the sentence.</p>
+<div id="sentenceList"></div>
+</section>
+
+<!-- QUIZ SECTION -->
+<section id="quiz" class="card" hidden>
+<h2>🧠 Daily Quiz</h2>
+<label>Select Day</label>
+<select id="quizDay" onchange="startQuiz()"></select>
+<p id="quizProgress"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<p id="feedback"></p>
+<button id="nextQuiz" onclick="nextQuestion()" disabled>Next Question →</button>
+</section>
+
+<div class="card">
+<h3>🏆 Daily Challenge</h3>
+<p>☑ Learn 20 new vocabulary words.</p>
+<p>☑ Make 10 original English sentences.</p>
+<p>☑ Speak 20 sentences aloud.</p>
+<p>☑ Complete your daily quiz.</p>
+<p>☑ Practise speaking for 10 minutes.</p>
+</div>
+
+</div>
+
+<footer>English Master © 2026 | Keep Learning!</footer>
+
+<script>
+
+// ==================================
+// VOCABULARY DATABASE
+// ==================================
+
+const words=[
+["Improve","सुधारना","I want to improve my English."],
+["Achieve","हासिल करना","I want to achieve my goals."],
+["Believe","विश्वास करना","I believe in myself."],
+["Confident","आत्मविश्वासी","She is confident."],
+["Practice","अभ्यास करना","I practice English daily."],
+["Knowledge","ज्ञान","Knowledge is powerful."],
+["Develop","विकसित करना","I want to develop my skills."],
+["Opportunity","अवसर","This is a good opportunity."],
+["Success","सफलता","Hard work brings success."],
+["Failure","असफलता","Failure teaches us lessons."],
+["Effort","प्रयास","Your effort matters."],
+["Courage","साहस","Show courage in difficult times."],
+["Honest","ईमानदार","Always be honest."],
+["Respect","सम्मान","Respect everyone."],
+["Decision","निर्णय","Make a good decision."],
+["Journey","यात्रा","Life is a journey."],
+["Prepare","तैयारी करना","Prepare for your future."],
+["Discover","खोजना","Discover your talent."],
+["Persevere","लगातार प्रयास करना","I persevere to achieve my goals."],
+["Independent","आत्मनिर्भर","I want to become independent."],
+["Accept","स्वीकार करना","Accept your mistakes."],
+["Arrange","व्यवस्थित करना","Arrange your books."],
+["Attempt","प्रयास करना","Attempt every question."],
+["Brave","बहादुर","Be brave."],
+["Challenge","चुनौती","Accept every challenge."],
+["Communicate","बातचीत करना","Communicate clearly."],
+["Continue","जारी रखना","Continue your hard work."],
+["Curious","जिज्ञासु","I am curious to learn."],
+["Describe","वर्णन करना","Describe your village."],
+["Encourage","प्रोत्साहित करना","Teachers encourage students."],
+["Experience","अनुभव","Experience makes us wiser."],
+["Explore","खोज करना","Explore new opportunities."],
+["Focus","ध्यान केंद्रित करना","Focus on your goals."],
+["Generous","उदार","He is generous."],
+["Grateful","आभारी","I am grateful for your help."],
+["Habit","आदत","Reading is a good habit."],
+["Intelligent","बुद्धिमान","She is intelligent."],
+["Manage","प्रबंधन करना","Manage your time."],
+["Motivate","प्रेरित करना","Good teachers motivate students."],
+["Patient","धैर्यवान","Be patient."],
+["Reliable","भरोसेमंद","He is a reliable person."],
+["Responsible","जिम्मेदार","Be responsible for your work."],
+["Accurate","सटीक","Give an accurate answer."],
+["Adapt","अनुकूल होना","Adapt to new situations."],
+["Analyze","विश्लेषण करना","Analyze the problem."],
+["Consistent","निरंतर","Be consistent in your practice."],
+["Effective","प्रभावी","This is an effective method."],
+["Efficient","कुशल","She is an efficient worker."],
+["Evaluate","मूल्यांकन करना","Evaluate your progress."],
+["Flexible","लचीला","Be flexible in your thinking."],
+["Genuine","वास्तविक","He is a genuine friend."],
+["Hesitate","हिचकिचाना","Do not hesitate to ask."],
+["Influence","प्रभावित करना","Books influence our thinking."],
+["Innovative","नवीन","We need innovative ideas."],
+["Perspective","दृष्टिकोण","Everyone has a different perspective."],
+["Potential","क्षमता","You have great potential."],
+["Resilient","मुश्किल से उबरने वाला","Stay resilient during challenges."],
+["Significant","महत्वपूर्ण","This is a significant change."],
+["Sustainable","टिकाऊ","We need sustainable solutions."],
+["Versatile","बहुमुखी","She is a versatile learner."]
+];
+
+// ==================================
+// SENTENCE DATABASE
+// ==================================
+
+const sentenceBank=[
+["I wake up early every morning.","मैं हर सुबह जल्दी उठता हूँ।"],
+["I believe in myself.","मुझे खुद पर विश्वास है।"],
+["I practice English every day.","मैं हर दिन अंग्रेजी का अभ्यास करता हूँ।"],
+["My teacher encourages me.","मेरे शिक्षक मुझे प्रोत्साहित करते हैं।"],
+["I learn from my mistakes.","मैं अपनी गलतियों से सीखता हूँ।"],
+["Every day is a new opportunity.","हर दिन एक नया अवसर है।"],
+["I respect everyone.","मैं सभी का सम्मान करता हूँ।"],
+["Education changes our lives.","शिक्षा हमारा जीवन बदलती है।"],
+["We should never stop learning.","हमें सीखना कभी बंद नहीं करना चाहिए।"],
+["I am responsible for my future.","मैं अपने भविष्य के लिए जिम्मेदार हूँ।"],
+["Hard work brings progress.","कड़ी मेहनत से प्रगति होती है।"],
+["I enjoy reading books.","मुझे किताबें पढ़ना पसंद है।"],
+["She speaks English confidently.","वह आत्मविश्वास से अंग्रेजी बोलती है।"],
+["They are preparing for the future.","वे भविष्य की तैयारी कर रहे हैं।"],
+["We must protect our environment.","हमें अपने पर्यावरण की रक्षा करनी चाहिए।"],
+["Good habits build a strong character.","अच्छी आदतें मजबूत चरित्र बनाती हैं।"],
+["I am improving my communication skills.","मैं अपने बातचीत के कौशल में सुधार कर रहा हूँ।"],
+["Success requires patience and effort.","सफलता के लिए धैर्य और प्रयास जरूरी हैं।"],
+["I will keep moving forward.","मैं आगे बढ़ता रहूँगा।"],
+["I want to become independent.","मैं आत्मनिर्भर बनना चाहता हूँ।"]
+];
+
+// ==================================
+// SENTENCE MAKING EXERCISES
+// ==================================
+
+const prompts=[
+["Improve","सुधारना","I want to improve my English.","मैं अपनी अंग्रेजी सुधारना चाहता हूँ।"],
+["Achieve","हासिल करना","I want to achieve my goals.","मैं अपने लक्ष्य हासिल करना चाहता हूँ।"],
+["Practice","अभ्यास करना","I practice English every day.","मैं हर दिन अंग्रेजी का अभ्यास करता हूँ।"],
+["Believe","विश्वास करना","I believe in myself.","मुझे खुद पर विश्वास है।"],
+["Respect","सम्मान करना","We should respect our teachers.","हमें अपने शिक्षकों का सम्मान करना चाहिए।"],
+["Learn","सीखना","I want to learn new things.","मैं नई चीजें सीखना चाहता हूँ।"],
+["Help","मदद करना","I help my friends.","मैं अपने दोस्तों की मदद करता हूँ।"],
+["Prepare","तैयारी करना","I prepare for my exams.","मैं अपनी परीक्षाओं की तैयारी करता हूँ।"],
+["Encourage","प्रोत्साहित करना","Teachers encourage students.","शिक्षक विद्यार्थियों को प्रोत्साहित करते हैं।"],
+["Develop","विकसित करना","I want to develop my skills.","मैं अपने कौशल विकसित करना चाहता हूँ।"],
+["Discover","खोजना","I want to discover new ideas.","मैं नए विचार खोजना चाहता हूँ।"],
+["Continue","जारी रखना","I will continue my practice.","मैं अपना अभ्यास जारी रखूँगा।"],
+["Manage","प्रबंधन करना","I manage my time carefully.","मैं अपना समय सावधानी से व्यवस्थित करता हूँ।"],
+["Focus","ध्यान देना","I focus on my studies.","मैं अपनी पढ़ाई पर ध्यान देता हूँ।"],
+["Create","बनाना","I create new opportunities.","मैं नए अवसर बनाता हूँ।"],
+["Accept","स्वीकार करना","I accept my mistakes.","मैं अपनी गलतियाँ स्वीकार करता हूँ।"],
+["Communicate","बातचीत करना","I communicate in English.","मैं अंग्रेजी में बातचीत करता हूँ।"],
+["Challenge","चुनौती","I accept every challenge.","मैं हर चुनौती स्वीकार करता हूँ।"],
+["Persevere","लगातार प्रयास करना","I persevere when things are difficult.","जब चीजें कठिन होती हैं तब भी मैं प्रयास करता रहता हूँ।"],
+["Motivate","प्रेरित करना","My teacher motivates me.","मेरे शिक्षक मुझे प्रेरित करते हैं।"]
+];
+
+// ==================================
+// APP STATE
+// ==================================
+
+let practiceDay=1;
+let promptIndex=0;
+let wordQ=0;
+let wordScore=0;
+let quizIndex=0;
+let quizScore=0;
+let quizAnswered=false;
+
+// Read saved progress safely. Invalid or blocked browser storage must not stop the app.
+function readSavedProgress(key, fallback){
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : value;
+  } catch (error) {
+    return fallback;
+  }
+}
+let savedCompleted = readSavedProgress("emDone", "[]");
+let parsedCompleted;
+try { parsedCompleted = JSON.parse(savedCompleted); } catch (error) { parsedCompleted = []; }
+let completed = Array.isArray(parsedCompleted) ? parsedCompleted : [];
+let points = Number(readSavedProgress("emPoints", "0")) || 0;
+
+// ==================================
+// CREATE DAY OPTIONS
+// ==================================
+
+function fillDays(){
+ ["vocabDay","makeDay","sentenceDay","quizDay"].forEach(id=>{
+  const select = document.getElementById(id);
+  if (!select) return;
+  select.innerHTML = "";
+  for (let i = 1; i <= 200; i++) {
+   const option = document.createElement("option");
+   option.value = String(i);
+   option.textContent = "Day " + i;
+   select.appendChild(option);
+  }
+  select.value = "1";
+ });
+}
+
+// ==================================
+// TABS
+// ==================================
+
+function openTab(id,btn){
+ document.querySelectorAll(".container section").forEach(s=>s.hidden=true);
+ document.getElementById(id).hidden=false;
+
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+// ==================================
+// VOCABULARY
+// ==================================
+
+function dailyWords(d){
+ let result=[];
+ let start=((d-1)*20)%words.length;
+
+ for(let i=0;i<20;i++){
+  result.push(words[(start+i)%words.length]);
+ }
+ return result;
+}
+
+function loadVocabulary(){
+ let d=Number(document.getElementById("vocabDay").value);
+ practiceDay=d;
+
+ document.getElementById("vocabTitle").textContent="Day "+d+" Vocabulary";
+
+ let list=dailyWords(d);
+
+ document.getElementById("wordList").innerHTML=list.map((w,i)=>`
+ <div class="item">
+  <b>${i+1}. ${w[0]}</b>
+  <p class="hindi">${w[1]}</p>
+  <p><b>Example:</b> ${w[2]}</p>
+  <button onclick="speak('${w[0]}')">🔊 Listen</button>
+ </div>
+ `).join("");
+
+ wordQ=0;
+ wordScore=0;
+ loadWordQuestion();
+}
+
+function loadWordQuestion(){
+ let list=dailyWords(practiceDay);
+ let w=list[wordQ%20];
+
+ document.getElementById("wordQuestion").textContent=
+ "Question "+(wordQ+1)+": What is the meaning of "+w[0]+"?";
+
+ let correct=w[1];
+ let wrong1=list[(wordQ+3)%20][1];
+ let wrong2=list[(wordQ+7)%20][1];
+
+ let choices=[correct,wrong1,wrong2];
+ choices.sort((a,b)=>a.localeCompare(b));
+
+ document.getElementById("wordOptions").innerHTML=choices.map(c=>`
+ <button class="option" onclick="checkWord('${c.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}')">${c}</button>
+ `).join("");
+
+ document.getElementById("wordFeedback").textContent="";
+}
+
+function checkWord(answer,correct){
+ if(document.getElementById("wordFeedback").dataset.done==="yes")return;
+ let f=document.getElementById("wordFeedback");
+ f.dataset.done="yes";
+
+ if(answer===correct){
+  wordScore++;
+  f.innerHTML='<div class="good">Correct answer! 🎉</div>';
+ }else{
+  f.innerHTML='<div class="bad">Correct answer: '+correct+'</div>';
+ }
+}
+
+function nextWordQuestion(){
+ if(wordQ>=19){
+  document.getElementById("wordQuestion").textContent=
+  "Practice completed! Score: "+wordScore+"/20";
+  document.getElementById("wordOptions").innerHTML="";
+  document.getElementById("wordFeedback").dataset.done="";
+  return;
+ }
+ wordQ++;
+ document.getElementById("wordFeedback").dataset.done="";
+ loadWordQuestion();
+}
+
+// ==================================
+// MAKE SENTENCES
+// ==================================
+
+function loadSentencePractice(){
+ practiceDay=Number(document.getElementById("makeDay").value);
+ promptIndex=0;
+ showPrompt();
+}
+
+function showPrompt(){
+ let index=(practiceDay-1+promptIndex)%prompts.length;
+ let p=prompts[index];
+
+ document.getElementById("makeTitle").textContent=
+ "Day "+practiceDay+" Sentence Practice";
+
+ document.getElementById("targetWord").textContent=p[0];
+ document.getElementById("targetHindi").textContent=p[1];
+
+ document.getElementById("studentSentence").value="";
+ document.getElementById("sentenceFeedback").innerHTML="";
+ document.getElementById("sampleArea").hidden=true;
+ document.getElementById("voiceResult").textContent="";
+
+ document.getElementById("promptProgress").textContent=
+ "Practice word "+(promptIndex+1)+" of 20";
+}
+
+function checkSentence(){
+ let input=document.getElementById("studentSentence").value.trim();
+ let word=prompts[(practiceDay-1+promptIndex)%prompts.length][0];
+ let feedback=document.getElementById("sentenceFeedback");
+
+ if(!input){
+  feedback.innerHTML='<div class="bad">Please write a sentence first.</div>';
+  return;
+ }
+
+ if(input.split(/\s+/).length<3){
+  feedback.innerHTML='<div class="bad">Try writing a complete sentence with at least 3 words.</div>';
+  return;
+ }
+
+ feedback.innerHTML=`
+ <div class="good">
+ Great effort! 👏<br>
+ Your sentence: ${escapeHTML(input)}<br>
+ ${input.toLowerCase().includes(word.toLowerCase())?
+ "You used today's word correctly in your sentence!":
+ "Try to include the target word: "+word}
+ </div>`;
+}
+
+function showSample(){
+ let p=prompts[(practiceDay-1+promptIndex)%prompts.length];
+ document.getElementById("sampleEnglish").textContent=p[2];
+ document.getElementById("sampleHindi").textContent=p[3];
+ document.getElementById("sampleArea").hidden=false;
+}
+
+function speakMySentence(){
+ let s=document.getElementById("studentSentence").value.trim();
+ if(s)speak(s);
+ else alert("Please write a sentence first.");
+}
+
+function speakSample(){
+ let p=prompts[(practiceDay-1+promptIndex)%prompts.length];
+ speak(p[2]);
+}
+
+function nextPrompt(){
+ promptIndex=(promptIndex+1)%20;
+ showPrompt();
+}
+
+function previousPrompt(){
+ promptIndex=(promptIndex+19)%20;
+ showPrompt();
+}
+
+// ==================================
+// VOICE INPUT
+// ==================================
+
+function startListening(){
+ const SpeechRecognition=
+ window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert("Voice input is not supported in this browser. Please use Google Chrome.");
+  return;
+ }
+
+ let recognition=new SpeechRecognition();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+
+ document.getElementById("voiceResult").textContent="Listening... Speak now.";
+
+ recognition.onresult=function(event){
+  let result=event.results[0][0].transcript;
+  document.getElementById("studentSentence").value=result;
+  document.getElementById("voiceResult").textContent="You said: "+result;
+ };
+
+ recognition.onerror=function(){
+  document.getElementById("voiceResult").textContent="Voice input unavailable. Please try again.";
+ };
+
+ recognition.start();
+}
+
+// ==================================
+// DAILY SENTENCES
+// ==================================
+
+function loadSentences(){
+ let d=Number(document.getElementById("sentenceDay").value);
+ document.getElementById("sentenceTitle").textContent="Day "+d+" Sentences";
+
+ let list=[];
+ for(let i=0;i<20;i++){
+  list.push(sentenceBank[(d-1+i)%sentenceBank.length]);
+ }
+
+ document.getElementById("sentenceList").innerHTML=list.map((s,i)=>`
+ <div class="item">
+  <b>${i+1}. ${s[0]}</b>
+  <p class="hindi">${s[1]}</p>
+  <div class="row">
+   <button onclick="speak('${s[0].replace(/'/g,"\\'")}')">🔊 Listen</button>
+   <button onclick="repeatSentence('${s[0].replace(/'/g,"\\'")}')">🔁 Repeat 3 Times</button>
+   <button onclick="startSentenceCheck(${i})">🎤 Speak & Check</button>
+  </div>
+  <p id="sentenceCheck${i}" class="small" aria-live="polite"></p>
+ </div>
+ `).join("");
+}
+
+// Check a student's spoken sentence using browser speech recognition.
+// This checks the recognized words, not accent or exact pronunciation.
+function startSentenceCheck(index){
+ const result=document.getElementById("sentenceCheck"+index);
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  result.textContent="Voice checking is not supported in this browser. Please use Google Chrome.";
+  result.className="small bad";
+  return;
+ }
+ const day=Number(document.getElementById("sentenceDay").value)||1;
+ const sentence=sentenceBank[(day-1+index)%sentenceBank.length][0];
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+ result.textContent="Listening... Please say the sentence clearly.";
+ result.className="small";
+ recognition.onresult=function(event){
+  const spoken=event.results[0][0].transcript;
+  const clean=value=>value.toLowerCase().replace(/[^a-z0-9\s]/g,"").replace(/\s+/g," ").trim();
+  const expected=clean(sentence);
+  const actual=clean(spoken);
+  const expectedWords=expected.split(" ");
+  const actualWords=actual.split(" ");
+  let matches=0;
+  expectedWords.forEach((word,i)=>{if(actualWords[i]===word)matches++;});
+  const score=matches/Math.max(expectedWords.length,actualWords.length);
+  if(actual===expected || score>=0.85){
+   result.className="good";
+   result.innerHTML="<b>Good job! Your sentence looks correct. ✓</b><br>You said: "+escapeHTML(spoken)+"<br>Target: "+escapeHTML(sentence);
+  }else{
+   result.className="bad";
+   result.innerHTML="<b>Not quite. Please try again.</b><br>You said: "+escapeHTML(spoken)+"<br>Target: "+escapeHTML(sentence);
+  }
+ };
+ recognition.onerror=function(event){
+  result.className="small bad";
+  result.textContent=event.error==="not-allowed"?"Microphone permission is blocked. Please allow microphone access.":"Could not recognize your speech. Please try again.";
+ };
+ try{recognition.start();}catch(error){
+  result.className="small bad";
+  result.textContent="Voice check is already running. Please wait and try again.";
+ }
+}
+
+// ==================================
+// QUIZ
+// ==================================
+
+function startQuiz(){
+ quizIndex=0;
+ quizScore=0;
+ showQuiz();
+}
+
+function showQuiz(){
+ let list=dailyWords(Number(document.getElementById("quizDay").value));
+
+ if(quizIndex>=20){
+  document.getElementById("question").textContent="Quiz Completed!";
+  document.getElementById("options").innerHTML="";
+  document.getElementById("feedback").textContent="Your Score: "+quizScore+"/20";
+  document.getElementById("nextQuiz").textContent="Restart Quiz";
+  document.getElementById("nextQuiz").disabled=false;
+  return;
+ }
+
+ quizAnswered=false;
+ let w=list[quizIndex];
+ let options=[w[1],list[(quizIndex+3)%20][1],list[(quizIndex+7)%20][1]];
+
+ document.getElementById("quizProgress").textContent=
+ "Question "+(quizIndex+1)+" of 20";
+
+ document.getElementById("question").textContent=
+ "What is the meaning of "+w[0]+"?";
+
+ document.getElementById("options").innerHTML=options.map((o,i)=>`
+ <button class="option" onclick="answerQuiz(${i})">${o}</button>
+ `).join("");
+
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextQuiz").textContent="Next Question →";
+ document.getElementById("nextQuiz").disabled=true;
+}
+
+function answerQuiz(n){
+ if(quizAnswered)return;
+ quizAnswered=true;
+
+ let list=dailyWords(Number(document.getElementById("quizDay").value));
+ let correct=list[quizIndex][1];
+
+ let buttons=document.querySelectorAll("#options button");
+
+ if(buttons[n].textContent===correct){
+  quizScore++;
+  buttons[n].classList.add("good");
+  document.getElementById("feedback").textContent="Correct! Well done.";
+ }else{
+  buttons[n].classList.add("bad");
+  document.getElementById("feedback").textContent="Correct answer: "+correct;
+ }
+
+ document.getElementById("nextQuiz").disabled=false;
+}
+
+function nextQuestion(){
+ if(quizIndex>=20){
+  startQuiz();
+  return;
+ }
+ if(!quizAnswered)return;
+ quizIndex++;
+ showQuiz();
+}
+
+// ==================================
+// SPEECH AND HELPERS
+// ==================================
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  alert("Speech is not supported in this browser.");
+  return;
+ }
+
+ speechSynthesis.cancel();
+ let utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="en-US";
+ speechSynthesis.speak(utterance);
+}
+
+// Repeat a sentence three times for speaking practice
+function repeatSentence(text){
+ if(!("speechSynthesis" in window)){
+  alert("Speech is not supported in this browser.");
+  return;
+ }
+ speechSynthesis.cancel();
+ let count=0;
+ function playAgain(){
+  if(count>=3)return;
+  count++;
+  let utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang="en-US";
+  utterance.onend=playAgain;
+  speechSynthesis.speak(utterance);
+ }
+ playAgain();
+}
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+// ==================================
+// DASHBOARD
+// ==================================
+
+function renderDashboard(){
+ document.getElementById("completed").textContent=completed.length;
+ document.getElementById("points").textContent=points;
+
+ let percent=Math.round(completed.length/200*100);
+ document.getElementById("percent").textContent=percent+"% Completed";
+ document.getElementById("bar").style.width=percent+"%";
+}
+
+// INITIALIZE
+fillDays();
+loadVocabulary();
+loadSentencePractice();
+loadSentences();
+startQuiz();
+renderDashboard();
+
+</script>
+</body>
+</html>
